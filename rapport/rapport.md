@@ -1,6 +1,6 @@
 ---
 title: "Construction d'un tarif d'assurance automobile (RC + dommages)"
-subtitle: "Tarification sur freMTPL2, avec extensions pédagogiques distinctes"
+subtitle: "Tarification sur freMTPL2"
 author: "Amine Manai"
 output: github_document
 ---
@@ -10,7 +10,7 @@ output: github_document
 > **Données de tarification :** `freMTPL2freq` + `freMTPL2sev` (package R
 > `CASdatasets`) — portefeuille de responsabilité civile automobile française,
 > **677 991 polices** et **26 444 sinistres**.
-> **Outils :** R (`data.table`, `glm`, `MASS`, `fitdistrplus`, `actuar`, `ChainLadder`).
+> **Outils :** R (`data.table`, `glm`, `MASS`, `fitdistrplus`, `actuar`).
 
 ---
 
@@ -20,11 +20,6 @@ Ce projet étudie une chaîne de tarification non-vie, de la préparation des
 données au calcul d'une prime commerciale illustrative :
 
 **Données → Fréquence → Coût → Prime pure → Prime commerciale.**
-
-Deux extensions pédagogiques complètent l'analyse : le provisionnement utilise
-le triangle public `GenIns`, distinct de `freMTPL2`, et la réassurance repose
-sur une simulation simplifiée de charge agrégée. Elles ne forment donc pas une
-chaîne métier intégrée sur un portefeuille unique.
 
 ## 2. Préparation et exploration des données
 
@@ -206,85 +201,9 @@ Un jeune conducteur sur véhicule puissant en ville paie plusieurs fois la
 prime d'un conducteur expérimenté sur petit véhicule : la segmentation
 **lutte contre l'antisélection**.
 
-## 7. Provisionnement (Chain-Ladder + Mack)
+## 7. Conclusion
 
-Le jeu freMTPL2 ne contient pas de dimension de déroulement ; on illustre
-donc le provisionnement sur le triangle public **`GenIns`**, fourni par le
-package `ChainLadder`. Cet exemple est indépendant du portefeuille de
-tarification et ses montants ne doivent pas être rapprochés de `freMTPL2`.
-
-| Annee_origine| Paye_a_ce_jour| Charge_ultime| Provision_CL|
-|-------------:|--------------:|-------------:|------------:|
-|             1|           3901|          3901|            0|
-|             2|           5339|          5434|           95|
-|             3|           4909|          5379|          470|
-|             4|           4588|          5298|          710|
-|             5|           3873|          4858|          985|
-|             6|           3692|          5111|         1419|
-|             7|           3483|          5661|         2178|
-|             8|           2864|          6785|         3920|
-|             9|           1363|          5642|         4279|
-|            10|            344|          4970|         4626|
-
-
-
-![Développement des paiements cumulés](../output/figures/07_developpement.png)
-
-
-![Provisions par année d'origine](../output/figures/07_provisions_chain_ladder.png)
-
-- **Provision Chain-Ladder totale** : 18 681 milliers EUR.
-- **Modèle de Mack** : erreur de prédiction (Mack S.E.) avec un
-  coefficient de variation de **13.1 %**, qui quantifie
-  l'incertitude autour de la provision dans cet exemple illustratif.
-
-## 8. Réassurance Excess-of-Loss et proxy de capital
-
-On met en place un traité **XS** : priorité
-50 000 EUR, portée
-1 000 000 EUR.
-
-|Indicateur                       |Valeur     |
-|:--------------------------------|:----------|
-|Priorite (retention)             |50 000     |
-|Portee                           |1 000 000  |
-|Charge brute (EUR)               |59 909 216 |
-|Charge retenue (EUR)             |50 021 518 |
-|Charge cedee au reassureur (EUR) |9 887 699  |
-|Taux de cession                  |16.50%     |
-|Nb sinistres touchant le traite  |88         |
-|Sinistre max brut (EUR)          |4 075 401  |
-|Sinistre max retenu (EUR)        |3 075 401  |
-
-
-
-![Partage des plus gros sinistres entre cédante et réassureur](../output/figures/08_partage_xs.png)
-
-Par simulation de la charge annuelle agrégée (modèle collectif simplifié), on
-compare la moyenne, la volatilité, la VaR à 99,5 % et le proxy
-`VaR(99,5 %) − moyenne` avant et après réassurance :
-
-|Mesure                               |     Brut| Net_de_reassurance|Reduction |
-|:------------------------------------|--------:|------------------:|:---------|
-|Charge moyenne (EUR)                 | 59877076|           50007396|16.5%     |
-|Ecart-type (EUR)                     |  4803827|            3173911|33.9%     |
-|VaR 99,5% (EUR)                      | 74045892|           60616359|18.1%     |
-|Proxy de capital (VaR99,5 - moyenne) | 14168816|           10608963|25.1%     |
-
-
-
-![Charge agrégée : brute vs nette de réassurance](../output/figures/08_distribution_agregee.png)
-
-Dans la simulation, le traité cède **16.5 %** de
-la charge et réduit le proxy de capital de
-**25.1 %**. Ce proxy n'est pas un SCR
-réglementaire : il omet notamment les primes de
-réassurance, le risque de défaut, les dépendances et la diversification.
-
-## 9. Conclusion
-
-Ce projet met en œuvre une étude de tarification sur des données publiques,
-complétée par deux exemples pédagogiques distincts :
+Le tableau résume les résultats de l’étude de tarification.
 
 | Étape | Méthode | Résultat clé |
 |---|---|---|
@@ -293,12 +212,9 @@ complétée par deux exemples pédagogiques distincts :
 | Coût grave | Pareto / Hill (EVT) | $\alpha = 1.17$ |
 | Prime pure | GLM fréquence × coût | écart agrégé < 0,2 % sur l'ajustement |
 | Prime commerciale | chargements supposés + taxes | ratio combiné illustratif ~96 % |
-| Provisionnement | Chain-Ladder + Mack sur `GenIns` | CoV 13.1 % |
-| Réassurance | traité XS simulé | proxy de capital -25 % |
 
 **Limites et pistes** : validation temporelle ou externe des modèles,
 sensibilité au seuil de sinistres graves, modèles GAM/GBM pour les
-non-linéarités, modèle Tweedie en une étape, bootstrap ODP et crédibilité pour
-les segments à faible exposition. Les chargements commerciaux sont supposés,
-`GenIns` est un jeu distinct et le proxy de capital n'a pas de portée
-réglementaire.
+non-linéarités, modèle Tweedie en une étape et crédibilité pour les segments
+à faible exposition. Les chargements commerciaux sont des hypothèses
+pédagogiques.

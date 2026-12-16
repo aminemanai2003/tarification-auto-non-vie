@@ -24,7 +24,6 @@ suppressWarnings(suppressMessages({
   library(MASS)          # glm.nb, fitdistr
   library(fitdistrplus)  # ajustement de lois + tests
   library(actuar)        # lois actuarielles (Pareto...)
-  library(ChainLadder)   # provisionnement (Mack)
 }))
 
 # --- Racine du projet (robuste : deduite du fichier appelant) --------
@@ -54,10 +53,6 @@ SEUIL_GRAVE   <- 10000   # seuil des sinistres "graves" (en euros)
 CHARGE_FRAIS  <- 0.20    # tau : chargement frais de gestion / commissions
 CHARGE_SECU   <- 0.05    # alpha : chargement de securite
 TAUX_TAXE     <- 0.15    # taxe sur les conventions d'assurance (indicatif)
-
-# Traite de reassurance non proportionnelle (Excess of Loss)
-REA_PRIORITE  <- 50000   # priorite / retention de la cedante
-REA_PORTEE    <- 1e6     # portee (limite au-dela de la priorite)
 
 set.seed(2026)           # reproductibilite
 

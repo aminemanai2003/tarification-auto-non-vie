@@ -1,7 +1,7 @@
 # =====================================================================
 # run_all.R  --  Execution complete du pipeline de tarification
 # ---------------------------------------------------------------------
-# Lance dans l'ordre les 8 etapes du projet et genere toutes les
+# Lance dans l'ordre les 6 etapes du projet et genere toutes les
 # figures et tables dans output/.
 #   Usage :  Rscript R/run_all.R
 # =====================================================================
@@ -14,8 +14,7 @@ rdir <- dirname(normalizePath(sub("^--file=", "",
 source(file.path(rdir, "00_config.R"))
 
 etapes <- c("01_data_prep.R", "02_eda.R", "03_frequence.R", "04_cout.R",
-            "05_prime_pure_glm.R", "06_prime_commerciale.R",
-            "07_provisionnement.R", "08_reassurance.R")
+            "05_prime_pure_glm.R", "06_prime_commerciale.R")
 
 for (e in etapes) {
   cat("\n>>>>>>>>>> ", e, " <<<<<<<<<<\n")

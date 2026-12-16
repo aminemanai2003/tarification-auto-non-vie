@@ -5,7 +5,7 @@ Version: 0.1.0
 Authors@R: person("Amine", "Manai", role = c("aut", "cre"),
     email = "amine.manai.tn@gmail.com")
 Description: Reproducible educational analysis of motor insurance frequency,
-    severity and pricing, with separate reserving and reinsurance examples.
+    severity and pricing.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Depends:
@@ -13,7 +13,6 @@ Depends:
 Imports:
     actuar,
     CASdatasets,
-    ChainLadder,
     data.table,
     dplyr,
     fitdistrplus,
